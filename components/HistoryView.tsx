@@ -41,6 +41,21 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     return new Date(y, m - 1, d);
   };
 
+  const rule = resolveSpendingRule(settings);
+
+  // Cosa conta come spesa del mese, uguale nell'elenco dei mesi e nel dettaglio: le ricariche dei portafogli
+  // (trasferimenti tra i tuoi conti) e gli aggiustamenti non sono spese; le spese pagate con Bancomat sì.
+  const countsAsSpending = (e: Expense) => {
+    const desc = e.description.toLowerCase();
+
+    let isRefill = desc.includes('ricarica');
+    if (isRefill && refillCountsAsSpending(e, rule)) isRefill = false;
+
+    const isAdjustment = desc.includes('aggiustamento') || desc.includes('modifica saldo') || (desc.includes('modifica') && desc.includes('contanti'));
+
+    return !isRefill && !isAdjustment && !isCountedAtRefill(e, rule);
+  };
+
   // Raggruppa le spese per Anno e poi per Mese
   const yearlyData = React.useMemo(() => {
     // Replaced startOfMonth with native date
@@ -61,6 +76,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       
       // Filtra per categoria
       if (filterCategory !== 'Tutti' && e.category !== filterCategory) return;
+
+      // Stesse esclusioni del dettaglio del mese, così le cifre coincidono
+      if (!countsAsSpending(e)) return;
 
       const key = format(monthStart, 'yyyy-MM');
       if (!monthGroups[key]) {
@@ -84,7 +102,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     });
 
     return groups;
-  }, [expenses, filterCategory]);
+  }, [expenses, filterCategory, rule]);
 
   const getMonthBudget = (monthDate: Date) => {
     const key = format(monthDate, 'yyyy-MM');
@@ -106,24 +124,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     return <ShoppingBag size={20} />;
   };
 
-  const rule = resolveSpendingRule(settings);
-
   const monthExpenses = React.useMemo(() => {
     if (!selectedMonth) return [];
     return expenses
       .filter(e => isSameMonth(parseDate(e.date), selectedMonth))
-      .filter(e => {
-        const desc = e.description.toLowerCase();
-        
-        let isRefill = desc.includes('ricarica');
-        if (isRefill && refillCountsAsSpending(e, rule)) isRefill = false;
-        
-        const isAdjustment = desc.includes('aggiustamento') || desc.includes('modifica saldo') || (desc.includes('modifica') && desc.includes('contanti'));
-        
-        const countedAtRefill = isCountedAtRefill(e, rule);
-          
-        return !isRefill && !isAdjustment && !countedAtRefill;
-      })
+      .filter(countsAsSpending)
       .filter(e => filterCategory === 'Tutti' || e.category === filterCategory)
       .filter(e => !hideBancomat || e.paymentMethod !== 'Bancomat')
       .sort((a, b) => parseDate(b.date).getTime() - parseDate(a.date).getTime());
