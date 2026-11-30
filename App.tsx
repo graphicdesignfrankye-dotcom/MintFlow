@@ -1459,6 +1459,10 @@ const App: React.FC = () => {
             }}
             onSaveExpense={handleSaveExpense}
             onUpdateWallets={handleUpdateWallets}
+            onEditExpense={(ex) => {
+              setPrefill(ex);
+              setShowForm(true);
+            }}
             expenses={allExpenses}
             currency={userSettings.currency}
             wallets={userSettings.wallets}

@@ -31,22 +31,9 @@ export const mergeSavedSettings = <T extends Partial<UserSettings>>(base: T, sav
 const matches = (e: Pick<Expense, 'category' | 'paymentMethod'>, rule: SpendingRule, methods: string[]) =>
   rule.enabled && !!rule.category && e.category === rule.category && methods.includes(e.paymentMethod as string);
 
-// Confronto senza maiuscole e senza spazi: "Ricarica Conto Cointestato" e "ricarica contocointestato" sono la stessa cosa
-const squash = (text: string) => text.toLowerCase().replace(/\s+/g, '');
-
-// "Ricarica <nome portafoglio>" verso un portafoglio scelto dall'utente tra quelli che contano come spesa
-const refillsToCountedWallet = (e: Pick<Expense, 'description'>, rule: SpendingRule) => {
-  const description = squash(e.description || '');
-  return (rule.countedRefillWallets || []).some(name => {
-    const wallet = squash(name);
-    return !!wallet && description.startsWith('ricarica' + wallet);
-  });
-};
-
-// Una ricarica conta come spesa vera se è pagata con un metodo scelto nella regola
-// oppure se è diretta a un portafoglio scelto dall'utente (di norma le ricariche non contano)
-export const refillCountsAsSpending = (e: Pick<Expense, 'category' | 'paymentMethod' | 'description'>, rule: SpendingRule) =>
-  matches(e, rule, rule.refillMethods) || refillsToCountedWallet(e, rule);
+// Una ricarica pagata con questo metodo conta come spesa vera (di norma le ricariche non contano)
+export const refillCountsAsSpending = (e: Pick<Expense, 'category' | 'paymentMethod'>, rule: SpendingRule) =>
+  matches(e, rule, rule.refillMethods);
 
 // La spesa è già stata contata quando si è ricaricato il portafoglio: non va contata di nuovo
 export const isCountedAtRefill = (e: Pick<Expense, 'category' | 'paymentMethod'>, rule: SpendingRule) =>

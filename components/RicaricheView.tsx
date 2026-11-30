@@ -8,15 +8,17 @@ interface RicaricheViewProps {
   onRefill: (wallet: WalletConfig) => void;
   onSaveExpense: (expense: Omit<Expense, 'id'>) => Promise<void>;
   onUpdateWallets: (wallets: WalletConfig[]) => void;
+  onEditExpense?: (expense: Expense) => void;
   expenses: Expense[];
   currency?: string;
   wallets: WalletConfig[];
 }
 
-export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveExpense, onUpdateWallets, expenses, currency = '€', wallets }) => {
+export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveExpense, onUpdateWallets, onEditExpense, expenses, currency = '€', wallets }) => {
   const [editingWallet, setEditingWallet] = useState<WalletConfig | null>(null);
   const [newBalance, setNewBalance] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showAllRefills, setShowAllRefills] = useState(false);
 
   // LOGICA SALDI WALLET - STORICO COMPLETO
   // Calcolo cumulativo per non resettare a fine mese.
@@ -66,11 +68,12 @@ export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveEx
     });
   }, [expenses, wallets]);
 
-  const refillExpenses = useMemo(() => {
+  const allRefillExpenses = useMemo(() => {
     return expenses.filter(e => 
       e.description.toLowerCase().includes('ricarica') || e.description.toLowerCase().includes('deposito')
-    ).slice(0, 10);
+    );
   }, [expenses]);
+  const refillExpenses = showAllRefills ? allRefillExpenses : allRefillExpenses.slice(0, 10);
 
   const handleEditClick = (wallet: WalletConfig) => {
     const current = balances.find(b => b.id === wallet.id)?.balance || 0;
@@ -178,11 +181,30 @@ export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveEx
                     <span className={`font-bold ${isDateInFuture ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>+{currency}{expense.amount.toLocaleString('it-IT', { minimumFractionDigits: 2 })}</span>
                     {isDateInFuture && <span className="text-[8px] font-bold text-red-500 uppercase">In programma</span>}
                   </div>
+                  {onEditExpense && (
+                    <button
+                      type="button"
+                      onClick={() => onEditExpense(expense)}
+                      title="Modifica ricarica"
+                      className="ml-3 p-2 rounded-xl text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-gray-600 transition-all"
+                    >
+                      <Edit2 size={16} />
+                    </button>
+                  )}
                 </div>
               );
             })
           ) : (
             <div className="text-center py-10"><p className="text-gray-400 dark:text-gray-500 text-sm">Nessuna ricarica registrata.</p></div>
+          )}
+          {allRefillExpenses.length > 10 && (
+            <button
+              type="button"
+              onClick={() => setShowAllRefills(v => !v)}
+              className="w-full py-3 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-gray-700 rounded-2xl transition-all"
+            >
+              {showAllRefills ? 'Mostra solo le ultime 10' : `Mostra tutte (${allRefillExpenses.length})`}
+            </button>
           )}
         </div>
       </div>
