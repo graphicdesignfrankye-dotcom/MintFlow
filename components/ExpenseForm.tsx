@@ -32,6 +32,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.Contanti);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [isSubscription, setIsSubscription] = useState(false);
+  const [refillCounts, setRefillCounts] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   
@@ -49,6 +50,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
       if (initialData.paymentMethod !== undefined) setPaymentMethod(initialData.paymentMethod);
       if (initialData.date !== undefined) setDate(initialData.date);
       if (initialData.isSubscription !== undefined) setIsSubscription(initialData.isSubscription || false);
+      setRefillCounts(!!initialData.refillCounts);
     } else {
       setCategory(categories[categories.length - 1]?.name || 'Altro');
     }
@@ -117,6 +119,9 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
     executeSubmit();
   };
 
+  // Una ricarica (descrizione con "ricarica") di norma non è una spesa: da qui si può scegliere di contarla
+  const isRefillDescription = description.toLowerCase().includes('ricarica');
+
   const executeSubmit = async () => {
     setIsSubmitting(true);
     const parsedAmount = parseFloat(amount.replace(',', '.'));
@@ -127,7 +132,8 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
         category: category || 'Altro',
         paymentMethod,
         date,
-        isSubscription
+        isSubscription,
+        refillCounts: isRefillDescription && refillCounts
       });
     } catch (err: any) {
       console.error("Errore salvataggio:", err);
@@ -195,6 +201,16 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
           <div className="flex items-center gap-2 font-bold text-xs"><Repeat size={16} /> Abbonamento Ricorrente</div>
           <div className={`w-8 h-5 rounded-full relative transition-colors ${isSubscription ? 'bg-emerald-500' : 'bg-gray-300'}`}><div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${isSubscription ? 'left-4' : 'left-1'}`}></div></div>
         </button>
+
+        {isRefillDescription && (
+          <button type="button" role="checkbox" aria-checked={refillCounts} onClick={() => setRefillCounts(!refillCounts)} className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${refillCounts ? 'bg-emerald-50 border-emerald-500 text-emerald-600' : 'bg-gray-50 border-transparent text-gray-400'}`}>
+            <div className="text-xs">
+              <div className="font-bold">Conta questa ricarica come spesa</div>
+              <div className="text-[10px] font-medium opacity-80 mt-0.5">Per esempio la ricarica di una carta carburante pagata dal tuo conto: il saldo del portafoglio sale e la cifra conta nei totali.</div>
+            </div>
+            <div className={`shrink-0 ml-3 w-8 h-5 rounded-full relative transition-colors ${refillCounts ? 'bg-emerald-500' : 'bg-gray-300'}`}><div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${refillCounts ? 'left-4' : 'left-1'}`}></div></div>
+          </button>
+        )}
 
         <div>
           <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Metodo di Pagamento</label>

@@ -31,9 +31,10 @@ export const mergeSavedSettings = <T extends Partial<UserSettings>>(base: T, sav
 const matches = (e: Pick<Expense, 'category' | 'paymentMethod'>, rule: SpendingRule, methods: string[]) =>
   rule.enabled && !!rule.category && e.category === rule.category && methods.includes(e.paymentMethod as string);
 
-// Una ricarica pagata con questo metodo conta come spesa vera (di norma le ricariche non contano)
-export const refillCountsAsSpending = (e: Pick<Expense, 'category' | 'paymentMethod'>, rule: SpendingRule) =>
-  matches(e, rule, rule.refillMethods);
+// Una ricarica conta come spesa vera se l'utente l'ha segnata così, oppure se è pagata con un metodo
+// scelto nella regola (di norma le ricariche sono solo passaggi tra i tuoi conti e non contano)
+export const refillCountsAsSpending = (e: Pick<Expense, 'category' | 'paymentMethod' | 'refillCounts'>, rule: SpendingRule) =>
+  !!e.refillCounts || matches(e, rule, rule.refillMethods);
 
 // La spesa è già stata contata quando si è ricaricato il portafoglio: non va contata di nuovo
 export const isCountedAtRefill = (e: Pick<Expense, 'category' | 'paymentMethod'>, rule: SpendingRule) =>

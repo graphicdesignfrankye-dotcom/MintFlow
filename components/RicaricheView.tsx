@@ -171,7 +171,7 @@ export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveEx
                   <div className="flex items-center gap-4">
                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-sm ${isDateInFuture ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' : 'bg-white dark:bg-gray-800 text-emerald-500'}`}><Plus size={18} /></div>
                      <div>
-                       <p className={`font-bold text-sm ${isDateInFuture ? 'text-red-700 dark:text-red-300' : 'text-gray-800 dark:text-white'}`}>{expense.description}</p>
+                       <p className={`font-bold text-sm ${isDateInFuture ? 'text-red-700 dark:text-red-300' : 'text-gray-800 dark:text-white'}`}>{expense.description}{expense.refillCounts && <span className="ml-2 align-middle text-[9px] font-bold uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 px-2 py-0.5 rounded-md">Conta come spesa</span>}</p>
                        <p className="text-[10px] text-gray-400 dark:text-gray-500 font-medium uppercase tracking-tight">
                          {format(expenseDate, 'dd MMMM yyyy', { locale: it })} • {expense.paymentMethod}
                        </p>

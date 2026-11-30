@@ -16,8 +16,9 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 
 const PACK_SEP = ' |#| ';
 
-const packDescription = (desc: string, pm: PaymentMethod, isSub: boolean, profile: ProfileType, isExtra: boolean, extraType: string) => {
-  return `${desc}${PACK_SEP}${pm}${PACK_SEP}${isSub}${PACK_SEP}${profile}${PACK_SEP}${isExtra}${PACK_SEP}${extraType}`;
+const packDescription = (desc: string, pm: PaymentMethod, isSub: boolean, profile: ProfileType, isExtra: boolean, extraType: string, refillCounts = false) => {
+  // L'ultimo campo si scrive solo quando serve: le spese già salvate restano invariate
+  return `${desc}${PACK_SEP}${pm}${PACK_SEP}${isSub}${PACK_SEP}${profile}${PACK_SEP}${isExtra}${PACK_SEP}${extraType}${refillCounts ? `${PACK_SEP}refill` : ''}`;
 };
 
 const unpackDescription = (packedStr: string) => {
@@ -28,7 +29,8 @@ const unpackDescription = (packedStr: string) => {
       isSub: false, 
       profile: 'personal' as ProfileType,
       isExtra: false,
-      extraType: 'given' as 'given' | 'received' | 'income'
+      extraType: 'given' as 'given' | 'received' | 'income',
+      refillCounts: false
     };
   }
   const parts = packedStr.split(PACK_SEP);
@@ -38,7 +40,8 @@ const unpackDescription = (packedStr: string) => {
     isSub: parts[2] === 'true',
     profile: (parts[3] as ProfileType) || 'personal',
     isExtra: parts[4] === 'true',
-    extraType: (parts[5] as 'given' | 'received' | 'income') || 'given'
+    extraType: (parts[5] as 'given' | 'received' | 'income') || 'given',
+    refillCounts: parts[6] === 'refill'
   };
 };
 
@@ -181,13 +184,14 @@ export const db = {
         isSubscription: unpacked.isSub,
         profile: unpacked.profile,
         isExtra: unpacked.isExtra,
-        extraType: unpacked.extraType
+        extraType: unpacked.extraType,
+        refillCounts: unpacked.refillCounts
       };
     });
   },
 
   async addExpense(expense: Omit<Expense, 'id'>, userId: string): Promise<Expense> {
-    const packedDesc = packDescription(expense.description, expense.paymentMethod, !!expense.isSubscription, expense.profile || 'personal', !!expense.isExtra, expense.extraType || 'given');
+    const packedDesc = packDescription(expense.description, expense.paymentMethod, !!expense.isSubscription, expense.profile || 'personal', !!expense.isExtra, expense.extraType || 'given', !!expense.refillCounts);
     const { data, error } = await supabase.from('expenses').insert([{ description: packedDesc, amount: expense.amount, category: expense.category, date: expense.date, user_id: userId }]).select().single();
     if (error) throw error;
     return { id: data.id, ...expense };
@@ -202,16 +206,17 @@ export const db = {
     const newProfile = expense.profile !== undefined ? expense.profile : currentUnpacked.profile;
     const newIsExtra = expense.isExtra !== undefined ? expense.isExtra : currentUnpacked.isExtra;
     const newExtraType = expense.extraType !== undefined ? expense.extraType : currentUnpacked.extraType;
+    const newRefillCounts = expense.refillCounts !== undefined ? expense.refillCounts : currentUnpacked.refillCounts;
 
     const { data, error } = await supabase.from('expenses').update({
-      description: packDescription(newDesc, newPM, newIsSub, newProfile, newIsExtra, newExtraType),
+      description: packDescription(newDesc, newPM, newIsSub, newProfile, newIsExtra, newExtraType, newRefillCounts),
       amount: expense.amount,
       category: expense.category,
       date: expense.date
     }).eq('id', id).select().single();
     if (error) throw error;
     const unpacked = unpackDescription(data.description);
-    return { id: data.id, amount: data.amount, category: data.category, date: data.date, description: unpacked.desc, paymentMethod: unpacked.pm, isSubscription: unpacked.isSub, profile: unpacked.profile, isExtra: unpacked.isExtra, extraType: unpacked.extraType };
+    return { id: data.id, amount: data.amount, category: data.category, date: data.date, description: unpacked.desc, paymentMethod: unpacked.pm, isSubscription: unpacked.isSub, profile: unpacked.profile, isExtra: unpacked.isExtra, extraType: unpacked.extraType, refillCounts: unpacked.refillCounts };
   },
 
   async deleteExpense(id: string) {
