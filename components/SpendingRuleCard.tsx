@@ -76,6 +76,39 @@ export const SpendingRuleCard: React.FC<SpendingRuleCardProps> = ({ settings, on
         </button>
       </div>
 
+      <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700">
+        <h4 className="text-sm font-bold text-gray-800 dark:text-white">Ricariche che contano come spesa</h4>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+          Di norma una ricarica ("Ricarica" più il nome del portafoglio) è solo un passaggio tra i tuoi conti e non conta come spesa.
+          Spunta i portafogli le cui ricariche vanno invece contate, per esempio un conto cointestato.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {settings.wallets.map(w => {
+            const selected = (rule.countedRefillWallets || []).includes(w.name);
+            return (
+              <button
+                key={w.id}
+                type="button"
+                role="checkbox"
+                aria-checked={selected}
+                onClick={() => update({
+                  countedRefillWallets: selected
+                    ? (rule.countedRefillWallets || []).filter(n => n !== w.name)
+                    : [...(rule.countedRefillWallets || []), w.name]
+                })}
+                className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
+                  selected
+                    ? 'bg-emerald-500 text-white border-emerald-500'
+                    : 'bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-transparent hover:border-emerald-200'
+                }`}
+              >
+                {selected ? '✓ ' : ''}{w.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {rule.enabled && (
         <div className="mt-6 space-y-4 animate-in fade-in duration-300">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

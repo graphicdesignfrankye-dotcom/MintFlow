@@ -48,6 +48,7 @@ export interface SpendingRule {
   category: string;        // categoria a cui si applica
   walletMethods: string[]; // le spese di questa categoria pagate con questi metodi non si contano di nuovo
   refillMethods: string[]; // le ricariche (descrizione "Ricarica ...") pagate con questi metodi contano come spesa
+  countedRefillWallets?: string[]; // nomi dei portafogli le cui ricariche ("Ricarica <nome>") contano sempre come spesa, per es. un conto cointestato
 }
 
 export interface UserSettings {

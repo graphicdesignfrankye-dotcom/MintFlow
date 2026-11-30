@@ -22,6 +22,7 @@ MintFlow è una web app (PWA) per tenere sotto controllo le spese mensili, con s
 - Registrazione delle ricariche e storico. Il saldo è cumulativo e non si azzera a fine mese.
 - Correzione manuale del saldo, che cambia solo il valore mostrato e non crea transazioni.
 - **Spese già contate alla ricarica** (opzionale, in Impostazioni): se ricarichi un portafoglio, per esempio una carta carburante, e conti la spesa alla ricarica, scegli categoria, portafoglio e metodo con cui paghi la ricarica. Le spese di quella categoria pagate con quel portafoglio non si contano due volte nei totali. Un nuovo utente parte senza questa regola; chi c'era già mantiene quella usata finora (Benzina, App Q8, ricarica con Revolut).
+- **Ricariche che contano come spesa** (opzionale, nella stessa scheda): una ricarica ("Ricarica" più il nome del portafoglio) di norma non è una spesa. Spuntando un portafoglio, per esempio un conto cointestato, le sue ricariche contano invece nei totali. Il nome si riconosce senza badare a maiuscole e spazi ("Ricarica Conto Cointestato" e "ricarica contocointestato" sono uguali).
 
 ### Contocorrente
 - Scheda dedicata al conto: mostra il **saldo attuale**, le entrate e le uscite del mese e l'elenco dei movimenti raggruppati per mese.
