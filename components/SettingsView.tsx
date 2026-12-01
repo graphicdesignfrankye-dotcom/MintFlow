@@ -1,10 +1,11 @@
 
 import React, { useState, useRef } from 'react';
 import { UserSettings, Expense, WalletConfig, CategoryConfig, PaymentMethod } from '../types';
-import { User, DollarSign, Trash2, Download, Moon, Sun, LogOut, FileDown, History, CheckCircle2, ShieldCheck, Edit3, X, Mail, Globe, Lock, Wallet, Tag, ChevronRight, Plus, ChevronLeft, Save, Check, Upload, Loader2, Eraser, RefreshCw } from 'lucide-react';
+import { User, DollarSign, Trash2, Download, Moon, Sun, LogOut, FileDown, History, CheckCircle2, ShieldCheck, Edit3, X, Mail, Globe, Lock, Wallet, Tag, ChevronRight, Plus, ChevronLeft, Save, Check, Upload, Loader2, Eraser, RefreshCw, PiggyBank } from 'lucide-react';
 import { auth, db } from '../services/supabase';
 import { format } from 'date-fns';
 import { HistoryView } from './HistoryView';
+import { EarningsView } from './EarningsView';
 import { SpendingRuleCard } from './SpendingRuleCard';
 import { AutoPaymentsCard } from './AutoPaymentsCard';
 import { translations } from '../utils/i18n';
@@ -62,7 +63,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onDeleteExpense,
   onDeleteMultipleExpenses
 }) => {
-  const [view, setView] = useState<'main' | 'history' | 'wallets' | 'categories'>('main');
+  const [view, setView] = useState<'main' | 'history' | 'earnings' | 'wallets' | 'categories'>('main');
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -298,7 +299,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   if (view === 'history') return (
     <HistoryView 
       expenses={expenses} 
-      allExpenses={allExpenses}
       onClose={() => setView('main')} 
       currency={settings.currency} 
       settings={settings} 
@@ -307,6 +307,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     />
   );
   
+  if (view === 'earnings') return (
+    <EarningsView
+      expenses={expenses}
+      allExpenses={allExpenses}
+      onClose={() => setView('main')}
+      currency={settings.currency}
+      settings={settings}
+    />
+  );
+
   if (view === 'wallets') return (
     <div className="fixed inset-0 bg-white dark:bg-gray-900 z-[80] overflow-y-auto animate-in slide-in-from-right duration-300">
       <div className="max-w-4xl lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl mx-auto px-4 py-8 pb-32">
@@ -548,6 +558,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-2"><FileDown className="text-emerald-500" size={20} /> {t.dataArchive}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
           <button type="button" onClick={() => setView('history')} className="flex items-center justify-center gap-3 p-4 md:p-5 bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 dark:text-emerald-400 rounded-2xl font-bold hover:bg-emerald-100 transition-all border border-transparent hover:border-emerald-200"><History size={20} /> <span className="text-[11px] md:text-sm">{t.history}</span></button>
+          <button type="button" onClick={() => setView('earnings')} className="flex items-center justify-center gap-3 p-4 md:p-5 bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 dark:text-emerald-400 rounded-2xl font-bold hover:bg-emerald-100 transition-all border border-transparent hover:border-emerald-200"><PiggyBank size={20} /> <span className="text-[11px] md:text-sm">Guadagnato e avanzato</span></button>
+
           <button type="button" onClick={onExport} className="flex items-center justify-center gap-3 p-4 md:p-5 bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 dark:text-emerald-400 rounded-2xl font-bold hover:bg-emerald-100 transition-all border border-transparent hover:border-emerald-200"><Download size={20} /> <span className="text-[11px] md:text-sm">{t.export}</span></button>
           
           {/* Import CSV Button */}
