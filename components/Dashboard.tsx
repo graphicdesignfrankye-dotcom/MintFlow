@@ -93,6 +93,8 @@ interface DashboardProps {
   expenses: Expense[];
   allExpenses?: Expense[];
   budget: number;
+  budgetFromIncome?: boolean; // il budget è la somma delle entrate del Contocorrente
+  incomeStartLabel?: string;  // da quando contano le entrate del mese, per es. "25/11"
   userName?: string;
   currency?: string;
   wallets: WalletConfig[];
@@ -106,6 +108,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   expenses,
   allExpenses = [],
   budget,
+  budgetFromIncome = false,
+  incomeStartLabel = "",
   userName = "Utente",
   currency = "€",
   wallets,
@@ -504,6 +508,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   Budget
                 </p>
               </div>
+              {!budgetFromIncome && (
               <button
                 onClick={() => {
                   setTempBudget(budget.toString());
@@ -513,13 +518,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
               >
                 <Edit2 size={12} className="text-gray-500" />
               </button>
+              )}
             </div>
             <div className="mt-1">
               <p className="font-black text-xl dark:text-white">
                 {formatValue(budget - totalBancomat)}
               </p>
               <p className="text-[10px] text-gray-400 font-medium mt-0.5">
-                Budget iniziale: {formatValue(budget)}
+                {budgetFromIncome
+                  ? `Entrate dal ${incomeStartLabel}: ${formatValue(budget)}`
+                  : `Budget iniziale: ${formatValue(budget)}`}
               </p>
             </div>
           </div>

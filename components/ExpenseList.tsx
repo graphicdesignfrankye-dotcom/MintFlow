@@ -141,6 +141,10 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({
 
       if (isAdjustment) return false;
 
+      // Le ricariche dei portafogli non sono spese: non compaiono qui (si vedono e si modificano in Ricariche),
+      // a meno che siano segnate come "conta come spesa"
+      if (desc.includes("ricarica") && !refillCountsAsSpending(e, rule)) return false;
+
       // FILTRO 2: Ricerca testuale
       const matchesSearch = desc.includes(searchTerm.toLowerCase());
 

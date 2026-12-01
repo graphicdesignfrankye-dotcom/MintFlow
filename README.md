@@ -8,11 +8,11 @@ MintFlow è una web app (PWA) per tenere sotto controllo le spese mensili, con s
 - Inserimento di una spesa con descrizione, importo, categoria, metodo di pagamento e data.
 - **Scansione scontrino**: dal form "Nuova Spesa" scatti una foto e Gemini compila descrizione, importo, categoria e metodo di pagamento (da controllare prima di salvare). Serve il permesso per la fotocamera.
 - Suggerimento automatico della categoria mentre scrivi la descrizione (parole chiave come sigarette, benzina, autostrada, Netflix/Spotify).
-- Lista spese con ricerca testuale e filtri per categoria e metodo di pagamento; modifica ed eliminazione di ogni voce.
+- Lista spese con ricerca testuale e filtri per categoria e metodo di pagamento; modifica ed eliminazione di ogni voce. Le ricariche dei portafogli non compaiono qui perché non sono spese (si vedono, si modificano e si eliminano in Ricariche), tranne quelle segnate "conta come spesa".
 - Categorie personalizzabili (nome e colore). Un nuovo utente parte con categorie generiche (Categoria 1–5) più Abbonamenti e Altro, e le rinomina da Impostazioni → Cambia Categorie. Chi ha già le proprie categorie le mantiene.
 
 ### Dashboard
-- Totale speso nel mese rispetto al budget mensile e confronto con il mese scorso.
+- Totale speso nel mese rispetto al budget mensile e confronto con il mese scorso. Il **budget** è la somma delle entrate registrate nel Contocorrente dal 25 del mese prima al 24 del mese in corso (per dicembre dal 25 novembre al 24 dicembre: l'entrata del 27 novembre vale per dicembre, quella del 27 dicembre per gennaio, e nessuna conta in due mesi); le entrate con data futura non contano ancora. Se non ce n'è nessuna vale il budget impostato a mano.
 - Grafico a torta della distribuzione per categoria, classifica delle categorie principali e grafico a barre.
 - Saldi dei portafogli e spese programmate nei mesi successivi.
 - Possibilità di correggere a mano il totale mensile; la correzione si azzera a ogni nuovo mese.
@@ -25,7 +25,7 @@ MintFlow è una web app (PWA) per tenere sotto controllo le spese mensili, con s
 - **Spese già contate alla ricarica** (opzionale, in Impostazioni): se ricarichi un portafoglio, per esempio una carta carburante, e conti la spesa alla ricarica, scegli categoria, portafoglio e metodo con cui paghi la ricarica. Le spese di quella categoria pagate con quel portafoglio non si contano due volte nei totali. Un nuovo utente parte senza questa regola; chi c'era già mantiene quella usata finora (Benzina, App Q8, ricarica con Revolut).
 
 ### Contocorrente
-- Scheda dedicata al conto: mostra il **saldo attuale**, le entrate e le uscite del mese e l'elenco dei movimenti raggruppati per mese.
+- Scheda dedicata al conto: mostra il **saldo attuale**, le entrate (dal 25 del mese prima al 24 del mese in corso) e le uscite (mese di calendario) del mese e l'elenco dei movimenti raggruppati per mese.
 - L'elenco contiene tutte le spese pagate con **Bancomat** (comprese le ricariche dei portafogli) e le entrate che aggiungi.
 - La scheda **Mesi** mostra l'andamento mese per mese, come l'analisi di Revolut: saldo a fine mese, entrate, uscite e netto, con un grafico a barre degli ultimi sei mesi (a scelta Saldo, Entrate o Uscite). Si cambia mese con le frecce o toccando una barra, e sotto compaiono i movimenti di quel mese.
 - Il tasto **Aggiungi entrata** registra, per esempio, lo stipendio (con scorciatoie Stipendio, Rimborso, Regalo). Le entrate si possono modificare ed eliminare.

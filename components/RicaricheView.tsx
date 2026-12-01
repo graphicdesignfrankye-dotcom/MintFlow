@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Zap, Wallet, Fuel, Plus, Clock, Info, CreditCard, Edit2, X, Check, Loader2, Banknote } from 'lucide-react';
+import { Zap, Wallet, Fuel, Plus, Clock, Info, CreditCard, Edit2, X, Check, Loader2, Banknote, Trash2 } from 'lucide-react';
 import { Expense, PaymentMethod, WalletConfig } from '../types';
+import { ConfirmModal } from './ConfirmModal';
 import { format, isFuture } from 'date-fns';
 import { it } from 'date-fns/locale/it';
 
@@ -9,16 +10,18 @@ interface RicaricheViewProps {
   onSaveExpense: (expense: Omit<Expense, 'id'>) => Promise<void>;
   onUpdateWallets: (wallets: WalletConfig[]) => void;
   onEditExpense?: (expense: Expense) => void;
+  onDeleteExpense?: (id: string) => Promise<void> | void;
   expenses: Expense[];
   currency?: string;
   wallets: WalletConfig[];
 }
 
-export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveExpense, onUpdateWallets, onEditExpense, expenses, currency = '€', wallets }) => {
+export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveExpense, onUpdateWallets, onEditExpense, onDeleteExpense, expenses, currency = '€', wallets }) => {
   const [editingWallet, setEditingWallet] = useState<WalletConfig | null>(null);
   const [newBalance, setNewBalance] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAllRefills, setShowAllRefills] = useState(false);
+  const [refillToDelete, setRefillToDelete] = useState<Expense | null>(null);
 
   // LOGICA SALDI WALLET - STORICO COMPLETO
   // Calcolo cumulativo per non resettare a fine mese.
@@ -191,6 +194,16 @@ export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveEx
                       <Edit2 size={16} />
                     </button>
                   )}
+                  {onDeleteExpense && (
+                    <button
+                      type="button"
+                      onClick={() => setRefillToDelete(expense)}
+                      title="Elimina ricarica"
+                      className="p-2 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-gray-600 transition-all"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
                 </div>
               );
             })
@@ -208,6 +221,16 @@ export const RicaricheView: React.FC<RicaricheViewProps> = ({ onRefill, onSaveEx
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={!!refillToDelete}
+        title="Elimina ricarica"
+        message={refillToDelete ? `Vuoi eliminare "${refillToDelete.description}" da ${refillToDelete.amount.toLocaleString('it-IT', { minimumFractionDigits: 2 })} ${currency}? Il saldo del portafoglio verrà ricalcolato.` : ''}
+        onConfirm={async () => { const id = refillToDelete?.id; setRefillToDelete(null); if (id && onDeleteExpense) await onDeleteExpense(id); }}
+        onCancel={() => setRefillToDelete(null)}
+        confirmText="Elimina"
+        type="danger"
+      />
 
       {editingWallet && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">

@@ -5,6 +5,7 @@ import { format, isAfter, parseISO, startOfToday } from 'date-fns';
 import { it } from 'date-fns/locale/it';
 import { Expense, PaymentMethod } from '../types';
 import { ConfirmModal } from './ConfirmModal';
+import { incomeWindow } from '../utils/incomeWindow';
 
 interface ContoCorrenteViewProps {
   movements: Expense[]; // tutti i movimenti con metodo Bancomat del profilo corrente
@@ -56,13 +57,17 @@ export const ContoCorrenteView: React.FC<ContoCorrenteViewProps> = ({
   const { calculated, monthIn, monthOut } = useMemo(() => {
     const today = startOfToday();
     const monthKey = format(new Date(), 'yyyy-MM');
+    const window = incomeWindow(new Date());
     let calculated = 0, monthIn = 0, monthOut = 0;
     for (const e of movements) {
       if (isAfter(parseISO(e.date), today)) continue;
       const value = signedAmount(e);
       calculated += value;
-      if (e.date.startsWith(monthKey)) {
-        if (value > 0) monthIn += value; else monthOut -= value;
+      // Uscite: mese di calendario. Entrate: dal 25 del mese prima al 24 del mese in corso
+      if (value > 0) {
+        if (e.date >= window.start && e.date <= window.end) monthIn += value;
+      } else if (e.date.startsWith(monthKey)) {
+        monthOut -= value;
       }
     }
     return { calculated, monthIn, monthOut };
@@ -248,7 +253,7 @@ export const ContoCorrenteView: React.FC<ContoCorrenteViewProps> = ({
           </button>
         </div>
         <div className="flex flex-wrap gap-3 mt-4 text-xs font-medium opacity-90">
-          <span className="bg-white/20 px-2 py-1 rounded-lg">Entrate del mese: +{formatMoney(monthIn, currency)}</span>
+          <span className="bg-white/20 px-2 py-1 rounded-lg">Entrate del mese (dal {incomeWindow(new Date()).startLabel}): +{formatMoney(monthIn, currency)}</span>
           <span className="bg-white/20 px-2 py-1 rounded-lg">Uscite del mese: -{formatMoney(monthOut, currency)}</span>
         </div>
       </div>

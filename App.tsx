@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { db, auth, supabase, pending } from "./services/supabase";
 import { cardKeyOf, PendingSuggestion } from "./utils/pendingSuggestions";
+import { incomeInWindow, incomeWindow } from "./utils/incomeWindow";
 import { createDefaultSettings } from "./utils/defaultSettings";
 import {
   mergeSavedSettings,
@@ -111,7 +112,11 @@ const App: React.FC = () => {
         e.paymentMethod === PaymentMethod.Bancomat,
     );
   }, [allExpenses, userSettings.currentProfile]);
-  const currentBudget = userSettings.monthlyBudget;
+  // Budget del mese: le entrate del Contocorrente dal 25 del mese prima. Se non ce n'è nessuna
+  // vale il budget impostato a mano, così chi non registra le entrate non perde il budget.
+  const incomeBudget = useMemo(() => incomeInWindow(bankMovements), [bankMovements]);
+  const budgetFromIncome = incomeBudget > 0;
+  const currentBudget = budgetFromIncome ? incomeBudget : userSettings.monthlyBudget;
 
   // Le impostazioni locali vengono salvate nel cloud solo dopo aver letto quelle del cloud:
   // così i dati rimasti nel browser da un altro account non finiscono sul profilo di un nuovo utente.
@@ -1402,6 +1407,8 @@ const App: React.FC = () => {
             expenses={expenses}
             allExpenses={allExpenses}
             budget={currentBudget}
+            budgetFromIncome={budgetFromIncome}
+            incomeStartLabel={incomeWindow().startLabel}
             userName={userSettings.name}
             currency={userSettings.currency}
             wallets={userSettings.wallets}
@@ -1463,6 +1470,7 @@ const App: React.FC = () => {
               setPrefill(ex);
               setShowForm(true);
             }}
+            onDeleteExpense={handleDeleteExpense}
             expenses={allExpenses}
             currency={userSettings.currency}
             wallets={userSettings.wallets}
