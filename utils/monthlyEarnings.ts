@@ -44,6 +44,17 @@ const incomeMonthKey = (date: string) => {
   return m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`;
 };
 
+// Entrate del Contocorrente per mese ("yyyy-MM"), con la finestra dal 25 al 24
+export const earnedByMonthKey = (bankIncomes: Expense[]): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const e of bankIncomes) {
+    if (!isBankIncome(e)) continue;
+    const key = incomeMonthKey(e.date);
+    out[key] = (out[key] || 0) + e.amount;
+  }
+  return out;
+};
+
 export const buildEarningsRows = (opts: {
   bankIncomes: Expense[];                 // entrate Bancomat del profilo
   spentByMonth: Record<string, number>;   // "yyyy-MM" -> speso contato
@@ -54,12 +65,7 @@ export const buildEarningsRows = (opts: {
   const today = opts.today ?? new Date();
   const currentKey = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
 
-  const earnedByMonth: Record<string, number> = {};
-  for (const e of opts.bankIncomes) {
-    if (!isBankIncome(e)) continue;
-    const key = incomeMonthKey(e.date);
-    earnedByMonth[key] = (earnedByMonth[key] || 0) + e.amount;
-  }
+  const earnedByMonth = earnedByMonthKey(opts.bankIncomes);
 
   // Solo i mesi conclusi, come il resto dello Storico
   const keys = Array.from(new Set([...Object.keys(earnedByMonth), ...Object.keys(opts.spentByMonth)]))

@@ -299,6 +299,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   if (view === 'history') return (
     <HistoryView 
       expenses={expenses} 
+      allExpenses={allExpenses}
       onClose={() => setView('main')} 
       currency={settings.currency} 
       settings={settings} 

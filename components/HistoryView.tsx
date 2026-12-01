@@ -4,10 +4,12 @@ import { format, isSameMonth, isFuture } from 'date-fns';
 import { it } from 'date-fns/locale/it';
 import { Calendar, ChevronLeft, ArrowRight, History as HistoryIcon, Download, Layers, Cigarette, Fuel, Car, Zap, Gamepad2, Heart, Repeat, ShoppingBag, Utensils, TrendingDown, TrendingUp, Filter, Trash2 } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
+import { earnedByMonthKey } from '../utils/monthlyEarnings';
 import { resolveSpendingRule, refillCountsAsSpending, isCountedAtRefill } from '../utils/spendingRule';
 
 interface HistoryViewProps {
   expenses: Expense[];
+  allExpenses?: Expense[]; // comprese le entrate: servono per le entrate del Contocorrente
   onClose: () => void;
   currency: string;
   settings: UserSettings;
@@ -27,7 +29,7 @@ interface YearGroup {
 }
 
 export const HistoryView: React.FC<HistoryViewProps> = ({ 
-  expenses, onClose, currency, settings, onDeleteExpense, onDeleteMultipleExpenses 
+  expenses, allExpenses = [], onClose, currency, settings, onDeleteExpense, onDeleteMultipleExpenses 
 }) => {
   const [selectedMonth, setSelectedMonth] = useState<Date | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>('Tutti');
@@ -104,8 +106,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     return groups;
   }, [expenses, filterCategory, rule]);
 
+  // Entrate del Contocorrente per mese: sono il "budget" del mese, come in Guadagnato e avanzato
+  const earnedByMonth = React.useMemo(() => {
+    const profile = settings.currentProfile || 'personal';
+    return earnedByMonthKey(allExpenses.filter(e => (e.profile || 'personal') === profile && e.paymentMethod === PaymentMethod.Bancomat));
+  }, [allExpenses, settings.currentProfile]);
+
   const getMonthBudget = (monthDate: Date) => {
     const key = format(monthDate, 'yyyy-MM');
+    if ((earnedByMonth[key] || 0) > 0) return Math.round(earnedByMonth[key] * 100) / 100;
     const history = settings.budgetHistory?.[key];
     // Se non c'è nello storico, usiamo il budget attuale come fallback per i mesi passati
     return history?.personal || settings.monthlyBudget;
@@ -431,7 +440,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                             <TrendingUp size={14} />
                           </div>
                           <div>
-                            <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Budget Impostato</p>
+                            <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">{(earnedByMonth[format(data.month, 'yyyy-MM')] || 0) > 0 ? 'Entrate del mese' : 'Budget Impostato'}</p>
                             <p className="text-xs font-bold text-gray-700 dark:text-gray-300">{currency}{getMonthBudget(data.month).toLocaleString('it-IT')}</p>
                           </div>
                         </div>
