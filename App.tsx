@@ -1483,6 +1483,7 @@ const App: React.FC = () => {
             onUpdate={setUserSettings}
             onClearData={handleClearData}
             expenses={expenses}
+            allExpenses={allExpenses}
             email={session.user.email}
             userId={session.user.id}
             onLogout={handleForcedLogout}

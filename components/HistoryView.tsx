@@ -4,10 +4,13 @@ import { format, isSameMonth, isFuture } from 'date-fns';
 import { it } from 'date-fns/locale/it';
 import { Calendar, ChevronLeft, ArrowRight, History as HistoryIcon, Download, Layers, Cigarette, Fuel, Car, Zap, Gamepad2, Heart, Repeat, ShoppingBag, Utensils, TrendingDown, TrendingUp, Filter, Trash2 } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
+import { HistoryEarnings } from './HistoryEarnings';
+import { buildEarningsRows } from '../utils/monthlyEarnings';
 import { resolveSpendingRule, refillCountsAsSpending, isCountedAtRefill } from '../utils/spendingRule';
 
 interface HistoryViewProps {
   expenses: Expense[];
+  allExpenses?: Expense[]; // tutto, comprese entrate e ricariche: serve per guadagnato, avanzato e saldi dei portafogli
   onClose: () => void;
   currency: string;
   settings: UserSettings;
@@ -27,7 +30,7 @@ interface YearGroup {
 }
 
 export const HistoryView: React.FC<HistoryViewProps> = ({ 
-  expenses, onClose, currency, settings, onDeleteExpense, onDeleteMultipleExpenses 
+  expenses, allExpenses = [], onClose, currency, settings, onDeleteExpense, onDeleteMultipleExpenses 
 }) => {
   const [selectedMonth, setSelectedMonth] = useState<Date | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>('Tutti');
@@ -103,6 +106,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
     return groups;
   }, [expenses, filterCategory, rule]);
+
+  // Guadagnato e avanzato per mese: le spese sono le stesse dell'elenco dei mesi (senza filtro per categoria)
+  const earnings = React.useMemo(() => {
+    const profile = settings.currentProfile || 'personal';
+    const spentByMonth: Record<string, number> = {};
+    expenses.forEach(e => {
+      if (!countsAsSpending(e)) return;
+      const key = e.date.slice(0, 7);
+      spentByMonth[key] = (spentByMonth[key] || 0) + e.amount;
+    });
+    const bankIncomes = allExpenses.filter(e => (e.profile || 'personal') === profile && e.paymentMethod === PaymentMethod.Bancomat);
+    return buildEarningsRows({ bankIncomes, spentByMonth, allExpenses, wallets: settings.wallets });
+  }, [expenses, allExpenses, settings.wallets, settings.currentProfile, rule]);
 
   const getMonthBudget = (monthDate: Date) => {
     const key = format(monthDate, 'yyyy-MM');
@@ -382,6 +398,14 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             </div>
           </div>
         </header>
+
+        <HistoryEarnings
+          rows={earnings.rows}
+          totalEarned={earnings.totalEarned}
+          totalSpent={earnings.totalSpent}
+          totalSaved={earnings.totalSaved}
+          currency={currency}
+        />
 
         {yearlyData.length > 0 ? (
           <div className="space-y-10">

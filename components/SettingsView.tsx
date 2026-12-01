@@ -39,6 +39,7 @@ interface SettingsViewProps {
   onImport?: (file: File) => Promise<{ imported: number; skipped: number; errors: string[], debugInfo: string }>;
   onExport?: () => void;
   expenses: Expense[];
+  allExpenses?: Expense[];
   email?: string;
   userId?: string;
   onLogout: () => void;
@@ -54,6 +55,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onImport,
   onExport,
   expenses,
+  allExpenses,
   email,
   userId,
   onLogout,
@@ -296,6 +298,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   if (view === 'history') return (
     <HistoryView 
       expenses={expenses} 
+      allExpenses={allExpenses}
       onClose={() => setView('main')} 
       currency={settings.currency} 
       settings={settings} 

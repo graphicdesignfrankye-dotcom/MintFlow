@@ -63,6 +63,7 @@ La guida con gli stessi passaggi è anche nell'app, sotto la scheda "Pagamenti a
 - Archivio dei mesi conclusi, organizzato per anno, con budget impostato e risparmio/avanzo del mese.
 - Filtro per categoria, eliminazione di una singola spesa o di un intero mese, esportazione completa.
 - Il budget di ogni mese viene salvato, così lo storico resta corretto anche se poi cambi il budget.
+- **Guadagnato e avanzato**: in cima allo Storico una sezione con, per ogni mese concluso, quanto hai guadagnato (entrate del Contocorrente dal 25 del mese prima al 24 del mese), quanto hai speso (lo stesso totale dell'elenco dei mesi) e quanto ti è avanzato, più la somma dei guadagni, delle spese e degli avanzi. Sotto l'avanzo c'è la riga "di cui nei portafogli" con il saldo di ogni portafoglio (tranne Contanti) a fine mese, calcolato dai movimenti come nella scheda Ricariche ma senza le correzioni manuali; comprende anche l'avanzo dei mesi prima ed è già dentro l'avanzato.
 
 ### AI (Gemini)
 - **AI Insights**: analisi delle tue spese con 3 consigli in italiano di tipo *risparmio*, *attenzione* o *suggerimento*. Servono almeno 3 spese.
